@@ -19,14 +19,16 @@ const ekAdi = ad => `filename="${baslikKodla(ad).replace(/\r\n /g, ' ')}";\r\n f
 export const kunye = i => [i.birim || i.gonderen, i.dosyaNo && `Dosya No: ${i.dosyaNo}`, i.kararNo && `Karar No: ${i.kararNo}`,
   i.durusma && `Duruşma: ${i.durusma}`].filter(Boolean).join(' | ');
 
-/** isler: [{no, avukat:{ad,eposta}, not, birim, dosyaNo, ...}] */
+const trGun = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '') ? g.split('-').reverse().join('.') : '';
+/** isler: [{no, avukatlar:[{ad,eposta}], not, sonGun:'yyyy-aa-gg', birim, dosyaNo, ...}] */
 export function govde({ isler, ayarlar, logoAdresi }) {
   const p = (ic, ek = '') => `<p style="margin:0 0 10px;${ek}">${ic}</p>`, cok = s => kac(s).replace(/\r?\n/g, '<br>');
   const html = p(cok(ayarlar.selam)) + isler.map(i => `<div style="margin:0 0 14px">` +
-    `<b>${i.no}. İş</b> - <a href="mailto:${kac(i.avukat.eposta)}" style="text-decoration:none">@${kac(i.avukat.ad)}</a>${i.not ? ` - ${cok(i.not)}` : ''}` +
-    `<br><span style="color:#555;font-size:10pt">${kac(kunye(i))}</span></div>`).join('') +
+    `<b>${i.no}. İş</b> - ${i.avukatlar.map(a => `<a href="mailto:${kac(a.eposta)}" style="text-decoration:none">@${kac(a.ad)}</a>`).join(', ')}${i.not ? ` - ${cok(i.not)}` : ''}` +
+    `<br><span style="color:#555;font-size:10pt">${kac(kunye(i))}</span>${trGun(i.sonGun) ? `<br><b>Son gün: ${trGun(i.sonGun)}</b>` : ''}</div>`).join('') +
+    (ayarlar.kapanis ? p(cok(ayarlar.kapanis), 'margin-top:20px') : '') +
     (ayarlar.imza ? p(cok(ayarlar.imza), 'margin-top:20px') : '') + (logoAdresi ? `<p><img src="${logoAdresi}" height="48" alt=""></p>` : '');
-  const duz = [ayarlar.selam, ...isler.map(i => `${i.no}. İş - @${i.avukat.ad}${i.not ? ' - ' + i.not : ''}\n${kunye(i)}`), ayarlar.imza].filter(Boolean).join('\n\n');
+  const duz = [ayarlar.selam, ...isler.map(i => `${i.no}. İş - ${i.avukatlar.map(a => '@' + a.ad).join(', ')}${i.not ? ' - ' + i.not : ''}\n${kunye(i)}${trGun(i.sonGun) ? `\nSon gün: ${trGun(i.sonGun)}` : ''}`), ayarlar.kapanis, ayarlar.imza].filter(Boolean).join('\n\n');
   return { html: `<div style="font-family:Arial,sans-serif;font-size:11pt">${html}</div>`, duz };
 }
 

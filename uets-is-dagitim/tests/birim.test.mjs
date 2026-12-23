@@ -8,9 +8,10 @@ test('parçalar: üst yazı, ekler, fiziki ek, tekrar', () => assert.deepEqual(p
 test('güvenli ad', () => { assert.equal(guvenliAd('../a:b?.pdf'), '-a-b-.pdf'); assert.equal(guvenliAd('  '), 'evrak'); });
 test('zip aynı adları ayırır', () => { const s = new TextDecoder().decode(zipYap([{ ad: 'İ.pdf', veri: new Uint8Array(2) }, { ad: 'İ.pdf', veri: new Uint8Array(1) }])); assert.match(s, /İ \(2\)\.pdf/); });
 test('mail metni kaçışlanır, başlığa satır eklenemez', async () => {
-  const isler = [{ no: 1, avukat: { ad: 'A', eposta: 'a@b.co' }, not: '<img src=x>', birim: 'B', dosyaNo: '2026/1' }], ayarlar = { selam: 's', imza: '' };
+  const isler = [{ no: 1, avukatlar: [{ ad: 'A', eposta: 'a@b.co' }, { ad: 'C', eposta: 'c@b.co' }], sonGun: '2026-12-15', not: '<img src=x>', birim: 'B', dosyaNo: '2026/1' }], ayarlar = { selam: 's', imza: '' };
   assert.ok(!govde({ isler, ayarlar }).html.includes('<img'));
-  assert.ok(!/^Bcc:/m.test(await emlYap({ konu: 'x\r\nBcc: k@k.co', kime: [isler[0].avukat], isler, ayarlar, ekler: [] }).text()));
+  assert.match(govde({ isler, ayarlar }).duz, /1\. İş - @A, @C - .*\nB \| Dosya No: 2026\/1\nSon gün: 15\.12\.2026/);
+  assert.ok(!/^Bcc:/m.test(await emlYap({ konu: 'x\r\nBcc: k@k.co', kime: isler[0].avukatlar, isler, ayarlar, ekler: [] }).text()));
   assert.ok(!epostaMi('a@b.co\r\nBcc:x@y.z')); });
 import { kunyeSec } from '../lib/ayikla.js';
 test('karar satırı dosya numarasına karışmaz; künye tek evraktan', () => {

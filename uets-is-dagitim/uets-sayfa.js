@@ -62,6 +62,22 @@
     return true;
   });
 
+  // UETS sayfasının sağ altındaki düğme; paneli tek tıkla açar. Gölge kökte durur, sayfanın stilini etkilemez.
+  function dugmeEkle() {
+    if (document.getElementById('uets-is-dagitim-dugme')) return;
+    const kap = document.createElement('div'), kok = kap.attachShadow({ mode: 'closed' }), d = document.createElement('button'), stil = new CSSStyleSheet();
+    kap.id = 'uets-is-dagitim-dugme';
+    stil.replaceSync(`button{position:fixed;right:24px;bottom:96px;z-index:2147483000;font:600 14px "Segoe UI",system-ui,sans-serif;color:#fff;background:#17454f;border:2px solid #fff;border-radius:8px;padding:11px 18px;cursor:pointer;box-shadow:0 2px 10px #0005}
+      button:hover{background:#22606e}button:focus-visible{outline:3px solid #e0a030;outline-offset:2px}@media print{button{display:none}}`);
+    kok.adoptedStyleSheets = [stil];
+    d.textContent = 'İş Dağıtım'; d.title = 'UETS İş Dağıtım panelini aç';
+    // Eklenti güncellendiyse bu sekmedeki eski betiğin bağlantısı kopar; sayfa yenilenince düzelir.
+    d.onclick = () => { try { chrome.runtime.sendMessage({ t: 'panelAc' }).catch(() => {}); } catch { location.reload(); } };
+    kok.append(d); document.documentElement.append(kap);
+  }
+  document.getElementById('uets-is-dagitim-dugme')?.remove();
+  dugmeEkle();
+
   // Giriş yapılınca bir kez listeye bakar (tebligat açmaz); okunmamış varsa panel sekmesini açtırır.
   let calisiyor = false;
   async function kontrol() {

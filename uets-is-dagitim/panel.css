@@ -36,3 +36,8 @@ dialog>label{margin:10px 0}label.satir{display:flex!important;gap:8px;align-item
 .gunUst{padding:9px 14px;border-bottom:1px solid var(--cizgi);cursor:pointer}.sec{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;cursor:pointer}.sec+.sec{border-top:1px solid var(--cizgi)}
 .sec:hover{background:var(--zemin)}.sec.alinmis{cursor:default;opacity:.65}.sec input{margin-top:4px}.secMetin{flex:1;min-width:0;overflow-wrap:anywhere}.secMetin .soluk{display:block}
 .rozet{font-size:12px;border:1px solid var(--cizgi);border-radius:4px;padding:1px 7px;color:var(--soluk);white-space:nowrap}.rozet.dikkat{background:var(--uyariZ);color:var(--uyari);border-color:transparent;font-weight:600}
+
+.sonGun{margin-top:9px}.avSec{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}.avSec legend{font-size:12px;color:var(--soluk);padding:0;margin-bottom:3px}
+.avSec label{display:flex;gap:6px;align-items:center;border:1px solid var(--cizgi);border-radius:6px;padding:4px 10px;cursor:pointer}.avSec label:has(:checked){border-color:var(--ana);color:var(--ana);font-weight:600}
+.mailUst{display:flex;justify-content:space-between;gap:10px;cursor:default}.takip{cursor:default}.takip>input{width:18px;height:18px;flex:none;cursor:pointer}.takip .evraklar{margin:5px 0}.bitti{opacity:.6}.bitti .konu{text-decoration:line-through}
+.rozet.gecti{color:var(--hata);border-color:var(--hata);font-weight:600}

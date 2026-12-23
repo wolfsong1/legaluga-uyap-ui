@@ -124,11 +124,11 @@
     },
     {
       "path": "uets-is-dagitim/README.md",
-      "sha256": "644e9f6f326a079533f49ff6d829694de3ad89098997d10cffa67a4e373e3124"
+      "sha256": "fa668a6f96f667073c1759a0e67dfdea15dc954540692a7f1c8edaa29704e07c"
     },
     {
       "path": "uets-is-dagitim/manifest.json",
-      "sha256": "c10177df3f187f8ecc11f65bbb9c0a7ba91d2131aaacb44c7283f0f1fcc5021d"
+      "sha256": "d0be99d494d7ffc3e1d4ae44f3555c78c5ce6f6824acdffb7c0ec09aebf74dcf"
     },
     {
       "path": "uets-is-dagitim/package.json",
@@ -136,23 +136,23 @@
     },
     {
       "path": "uets-is-dagitim/panel.css",
-      "sha256": "cabd0c026df72a8e28553472d3c62aa16afbd3e9a645fd9dcad192107d17cedf"
+      "sha256": "a59f9d35dc1a8f64bca2e2d4d0c66243595f2c395f04ee996ecab9c42baeb275"
     },
     {
       "path": "uets-is-dagitim/panel.html",
-      "sha256": "4e82ae609313dad68f672d16f431726a0448545243172af9642c3b9da51f0b82"
+      "sha256": "7a8be5124c779265a03be85ca3e2c579edc455aa5ee95ba991f3c95bd5f68ff4"
     },
     {
       "path": "uets-is-dagitim/panel.js",
-      "sha256": "9199b4fbea01b1bef03911902c3d7af2a03e7f21a529e60fc52e2c9b50fd9baa"
+      "sha256": "5f2e6d38af62a6ac2b64db69ea336a2f1f8fce6aea6fe03a7b09a1fae53c749a"
     },
     {
       "path": "uets-is-dagitim/uets-arka-plan.js",
-      "sha256": "fa151013350cdf79c5388476c184d0146603020dddf0d3129e197719c9efe7d6"
+      "sha256": "470598f528c29eefda7c976e90fa20fa425fcafcdcbdb3643330b18337a87858"
     },
     {
       "path": "uets-is-dagitim/uets-sayfa.js",
-      "sha256": "a75b6862c148268c772970c7550026f129f901e1079463eb875033506bde25e2"
+      "sha256": "f289933d944ffec7959a87c8afb49ce0896a92a3e52d782346f2014cc0671ea4"
     },
     {
       "path": "uets-is-dagitim/vendor/PDFJS.LICENSE",
@@ -168,7 +168,7 @@
     },
     {
       "path": "uets-is-dagitim/tests/birim.test.mjs",
-      "sha256": "68ce7d6ef2371ff8f0ac0c71578d774fc83535ebcb7c03c7c85aea14e167b7a1"
+      "sha256": "204d09a25eda307da504a4cc92243dcf1e4927693a7384c818af42e7ef57a8bd"
     },
     {
       "path": "uets-is-dagitim/lib/ayikla.js",
@@ -180,7 +180,7 @@
     },
     {
       "path": "uets-is-dagitim/lib/eml.js",
-      "sha256": "b9c608b3a97e81a965db2fab6a167bc77cbc14136456221aa779ff74ef6a4088"
+      "sha256": "7b303e2306f78fd189e881ea6f42b1372052d66c293ea3dfc15911fef043a3b0"
     },
     {
       "path": "uets-is-dagitim/lib/zip.js",

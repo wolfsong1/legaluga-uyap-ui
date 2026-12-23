@@ -13,6 +13,8 @@ async function panelAc(oneGetir) {
 
 chrome.action.onClicked.addListener(() => panelAc(true));
 chrome.runtime.onMessage.addListener((ileti, gonderen) => {
-  if (gonderen.id !== chrome.runtime.id || ileti?.t !== 'yeniTebligat' || !gonderen.tab) return;
+  if (gonderen.id !== chrome.runtime.id || !gonderen.tab) return;
+  if (ileti?.t === 'panelAc') { panelAc(true); return; }
+  if (ileti?.t !== 'yeniTebligat') return;
   chrome.storage.local.get('ayarlar').then(({ ayarlar }) => { if (ayarlar?.otomatikAc !== false) return panelAc(true); });
 });

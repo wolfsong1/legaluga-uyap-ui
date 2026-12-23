@@ -13,21 +13,25 @@ const el = (ad, oz = {}, ...cocuk) => {
 };
 const GUN = 86400, SAKLA_GUN = 30, BOYUT_UYARI = 20 * 1024 * 1024;
 const tarih = (sn, saat) => sn ? new Date(sn * 1000).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', ...(saat && { hour: '2-digit', minute: '2-digit' }), timeZone: 'Europe/Istanbul' }) : '-';
-const SEKME = { gunler: '1. Gün seç', isler: '2. İşler ve mail', tamam: 'Tamamlanan' };
+const SEKME = { gunler: '1. Gün seç', isler: '2. İşler ve mail', takip: '3. Takip', tamam: 'Tamamlanan' };
 const DURUM = { delivered: 'Okunmamış', readtimeout: '5 günü dolmuş', read: 'Okunmuş' };
 // Türkiye saatiyle gün (yyyy-aa-gg) ve o günün başlangıcı; 2016'dan beri sabit UTC+3.
 const gun = sn => new Date((sn + 10800) * 1000).toISOString().slice(0, 10);
 const gunBasi = g => Date.parse(g + 'T00:00:00+03:00') / 1000;
 const gunAdi = g => new Date(g + 'T12:00:00+03:00').toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', weekday: 'long', timeZone: 'Europe/Istanbul' });
+const SURE_GUN = 14; // Son gün önerisi: ulaşma günü + 14. Kullanıcı değiştirebilir.
+const sonGunOner = ulasma => ulasma ? gun(ulasma + SURE_GUN * 86400) : '';
+const kalanGun = g => Math.round((gunBasi(g) - gunBasi(bugun())) / 86400);
 const bugun = () => gun(Date.now() / 1000);
 const oncesi = n => gun(gunBasi(bugun()) + 43200 - n * 86400);
-const VARSAYILAN = { otomatikAc: true, konu: 'UETS', selam: 'Herkese Selamlar,', imza: 'Saygılarımla,', bilgi: [], logo: null };
+const VARSAYILAN = { otomatikAc: true, konu: 'UETS', selam: 'Herkese Selamlar,', kapanis: 'İşi bitirince bu maili yanıtlayıp hangi işi bitirdiğinizi (ör. 1. İş) yazar mısınız?', imza: 'Saygılarımla,', bilgi: [], logo: null };
 
 let isler = [], aralikListe = [], okunmamis = [], secili = new Set(), bas = oncesi(6), son = bugun(), konuElle = null, avukatlar = [], ayarlar = { ...VARSAYILAN }, sekme = 'gunler', mesgul = false, evrakAdresi = '';
 const uyar = (m = '') => { $('uyari').textContent = m; $('uyari').hidden = !m; };
 const kayitli = id => isler.find(i => i.id === id);
 const avukat = id => avukatlar.find(a => a.id === id);
-const bekleyen = () => isler.filter(i => !i.tamam).sort((a, b) => a.ulasma - b.ulasma || a.id.localeCompare(b.id));
+const bekleyen = () => isler.filter(i => !i.tamam && !i.gonderildi).sort((a, b) => a.ulasma - b.ulasma || a.id.localeCompare(b.id));
+const avukatlari = i => i.avukatlar.map(avukat).filter(Boolean);
 const maildekiler = () => bekleyen().filter(i => i.secili).map((i, n) => ({ ...i, no: n + 1 }));
 
 // --- UETS sekmesiyle konuşma ---
@@ -79,7 +83,7 @@ async function getir(satir) {
   // İş, tebligat açılır açılmaz kaydedilir: evrak indirme yarıda kalsa bile okundu olmuş tebligat listeden kaybolmaz.
   const ileti = await uets({ t: 'ac', id: satir.id }), { dosyalar, harici, bos } = parcalar(ileti);
   let is = kayitli(satir.id);
-  if (!is) { is = { ...satir, ...konudan(satir.konu), kararNo: '', durusma: '', avukat: '', not: '', secili: true, tamam: 0, dosyalar: [] }; isler.push(is); }
+  if (!is) { is = { ...satir, ...konudan(satir.konu), kararNo: '', durusma: '', avukatlar: [], not: '', sonGun: sonGunOner(satir.ulasma), secili: true, gonderildi: 0, tamam: 0, dosyalar: [] }; isler.push(is); }
   is.harici = harici; is.bos = bos; is.eksik = dosyalar.length || !harici.length ? 'Evraklar henüz inmedi.' : '';
   await isYaz(is); ciz();
   if (!dosyalar.length && !harici.length) { is.eksik = 'UETS bu tebligat için evrak listesi vermedi. Tebligatı UETS sayfasında kontrol edin.'; await isYaz(is); return; }
@@ -134,7 +138,7 @@ function secimSatiri(s) {
   return el('label', { className: 'sec' + (i ? ' alinmis' : '') },
     el('input', { type: 'checkbox', checked: secili.has(s.id), disabled: mesgul || !!i, onchange: e => { e.target.checked ? secili.add(s.id) : secili.delete(s.id); ciz(); } }),
     el('span', { className: 'secMetin' }, el('b', {}, k.birim || s.konu), k.dosyaNo ? ` · ${k.dosyaNo}` : '', el('span', { className: 'soluk' }, `Ulaşma: ${tarih(s.ulasma, true)} · İzleyen 5. gün: ${tarih(s.ulasma + 5 * GUN)}`)),
-    el('span', { className: 'rozet' + (!i && s.durum !== 'read' ? ' dikkat' : '') }, i ? (i.tamam ? 'Tamamlandı' : 'İşlerde') : DURUM[s.durum] || s.durum));
+    el('span', { className: 'rozet' + (!i && s.durum !== 'read' ? ' dikkat' : '') }, i ? (i.tamam ? 'Tamamlandı' : i.gonderildi ? 'Takipte' : 'İşlerde') : DURUM[s.durum] || s.durum));
 }
 function gunlerCiz(ust, kart) {
   const tarihAlani = (ad, v, f) => el('label', { className: 'tarih' }, ad, el('input', { type: 'date', value: v, max: bugun(), disabled: mesgul, onchange: e => f(e.target.value) }));
@@ -152,35 +156,78 @@ function gunlerCiz(ust, kart) {
   }
   if (!aralikListe.length && !mesgul) kart.push(el('p', { className: 'soluk' }, 'Bu günlerde tebligat görünmüyor.'));
 }
+const evrakDugmeleri = i => el('div', { className: 'evraklar' }, ...i.dosyalar.map(d => el('button', { title: d.ad, onclick: () => evrakAc(d) }, d.ad)), ...(i.harici || []).map(h => el('span', { className: 'soluk' }, `Fiziki ek: ${h}`)));
+function gunMetni(g) {
+  if (!g) return 'Son gün yok';
+  const k = kalanGun(g);
+  return `${gunAdi(g)} · ${k < 0 ? `${-k} gün geçti` : k === 0 ? 'bugün' : `${k} gün kaldı`}`;
+}
 function isKart(i, no) {
   const kaydet = async (k, v) => { i[k] = v; await isYaz(i); mailCiz(); };
   const alan = (ad, k) => el('label', {}, ad, el('input', { value: i[k], onchange: e => kaydet(k, e.target.value.trim()) }));
-  const secenek = [...avukatlar.filter(a => a.aktif || a.id === i.avukat)];
-  return el('article', { className: 'is' + (i.secili || i.tamam ? '' : ' haric') },
+  const secenek = avukatlar.filter(a => a.aktif || i.avukatlar.includes(a.id)), gunNot = el('span', { className: 'soluk' }, gunMetni(i.sonGun));
+  return el('article', { className: 'is' + (i.secili ? '' : ' haric') },
     el('div', { className: 'isUst' }, no ? el('span', { className: 'no' }, `${no}. İş`) : null,
       el('div', {}, el('div', { className: 'konu' }, i.konu), el('p', { className: 'soluk' }, tarihSatiri(i))),
-      i.tamam ? el('button', { onclick: async () => { i.tamam = 0; await isYaz(i); ciz(); } }, 'Geri al')
-        : el('label', { className: 'satir' }, el('input', { type: 'checkbox', checked: i.secili, onchange: async e => { await kaydet('secili', e.target.checked); ciz(); } }), 'Maile ekle')),
-    el('div', { className: 'evraklar' }, ...i.dosyalar.map(d => el('button', { title: d.ad, onclick: () => evrakAc(d) }, d.ad)), ...(i.harici || []).map(h => el('span', { className: 'soluk' }, `Fiziki ek: ${h}`))),
+      el('label', { className: 'satir' }, el('input', { type: 'checkbox', checked: i.secili, onchange: async e => { await kaydet('secili', e.target.checked); ciz(); } }), 'Maile ekle')),
+    el('label', { className: 'tarih sonGun' }, 'Son gün', el('input', { type: 'date', value: i.sonGun, onchange: async e => { await kaydet('sonGun', e.target.value); gunNot.textContent = gunMetni(i.sonGun); } }), gunNot),
+    evrakDugmeleri(i),
     i.eksik ? el('p', { className: 'hata' }, i.eksik + ' ', el('button', { disabled: mesgul, onclick: () => acVeGetir([i]) }, 'Yeniden indir')) : null,
     i.bos?.length ? el('p', { className: 'hatirlat' }, `UETS şu eklerin dosyasını vermedi: ${i.bos.join(', ')}. Tebligatı UETS sayfasında kontrol edin.`) : null,
-    i.tamam ? el('p', { className: 'soluk' }, `${avukat(i.avukat)?.ad || 'Avukat yok'}${i.not ? ' - ' + i.not : ''}`) : el('div', {},
-      el('div', { className: 'alanlar' }, alan('Mahkeme / savcılık / birim', 'birim'), alan('Dosya no', 'dosyaNo'), alan('Karar no', 'kararNo'), alan('Duruşma', 'durusma')),
-      el('label', { className: 'tam' }, 'Sorumlu avukat', el('select', { onchange: e => kaydet('avukat', e.target.value) },
-        el('option', { value: '' }, 'Seçin'), ...secenek.map(a => el('option', { value: a.id, selected: a.id === i.avukat }, a.ad + (a.aktif ? '' : ' (pasif)'))))),
-      el('label', { className: 'tam' }, 'Not', el('textarea', { rows: 3, value: i.not, oninput: e => { i.not = e.target.value; mailCiz(); }, onchange: e => kaydet('not', e.target.value.trim()) }))));
+    el('div', { className: 'alanlar' }, alan('Mahkeme / savcılık / birim', 'birim'), alan('Dosya no', 'dosyaNo'), alan('Karar no', 'kararNo'), alan('Duruşma', 'durusma')),
+    el('fieldset', { className: 'avSec' }, el('legend', {}, 'Sorumlu avukatlar'), ...secenek.map(a => el('label', {}, el('input', { type: 'checkbox', checked: i.avukatlar.includes(a.id),
+      onchange: e => kaydet('avukatlar', e.target.checked ? [...i.avukatlar, a.id] : i.avukatlar.filter(x => x !== a.id)) }), a.ad + (a.aktif ? '' : ' (pasif)'))),
+      secenek.length ? null : el('span', { className: 'soluk' }, 'Önce sağ üstteki Avukatlar ekranından kişi ekleyin.')),
+    el('label', { className: 'tam' }, 'Not', el('textarea', { rows: 3, value: i.not, oninput: e => { i.not = e.target.value; mailCiz(); }, onchange: e => kaydet('not', e.target.value.trim()) })));
+}
+const isBasligi = i => el('div', { className: 'konu' }, `${i.taslak?.no ? `${i.taslak.no}. İş · ` : ''}${i.birim || i.konu}${i.dosyaNo ? ` · ${i.dosyaNo}` : ''}`);
+const isOzeti = i => el('p', { className: 'soluk' }, `${i.gonderilenAdlar || avukatlari(i).map(a => a.ad).join(', ') || 'Avukat yok'}${i.not ? ' - ' + i.not : ''}`);
+const acikTakip = () => isler.filter(i => i.gonderildi && !i.tamam);
+const gecikmis = i => !!i.sonGun && kalanGun(i.sonGun) < 0;
+let takipAvukat = '';
+function takipCiz(ust, kart) {
+  const acik = acikTakip(), gec = acik.filter(gecikmis), yakin = acik.filter(i => i.sonGun && kalanGun(i.sonGun) >= 0 && kalanGun(i.sonGun) <= 3);
+  if (!acik.length) { kart.push(el('p', { className: 'soluk' }, 'Açık iş yok. Mail gönderilince işler buraya gelir ve siz tikleyene kadar açık kalır.')); return; }
+  const kisi = avukatlar.filter(a => acik.some(i => i.avukatlar.includes(a.id)));
+  if (!kisi.some(a => a.id === takipAvukat)) takipAvukat = '';
+  ust.push(el('b', {}, `${acik.length} açık iş`), el('label', { className: 'tarih' }, 'Avukat', el('select', { onchange: e => { takipAvukat = e.target.value; ciz(); } }, el('option', { value: '' }, 'Hepsi'), ...kisi.map(a => el('option', { value: a.id, selected: a.id === takipAvukat }, a.ad)))));
+  if (gec.length || yakin.length) kart.push(el('p', { className: 'hatirlat' }, [gec.length && `${gec.length} işin son günü geçti.`, yakin.length && `${yakin.length} işin son günü 3 gün içinde.`].filter(Boolean).join(' ')));
+  const uyar_ = i => (takipAvukat ? i.avukatlar.includes(takipAvukat) : true), enYakin = l => l.filter(i => !i.tamam && uyar_(i)).map(i => i.sonGun || '9999').sort()[0];
+  const mailler = [...new Set(acik.filter(uyar_).map(i => i.taslak.id))].map(id => isler.filter(i => i.gonderildi && i.taslak?.id === id).sort((a, b) => a.taslak.no - b.taslak.no));
+  for (const l of mailler.sort((a, b) => enYakin(a).localeCompare(enYakin(b)))) {
+    kart.push(el('section', { className: 'gun' }, el('div', { className: 'gunUst mailUst' }, el('b', {}, l[0].taslak.konu), el('span', { className: 'soluk' }, `${tarih(l[0].gonderildi / 1000)} · ${l.filter(i => i.tamam).length} / ${l.length} bitti`)),
+      ...l.filter(uyar_).map(i => el('div', { className: 'sec takip' + (i.tamam ? ' bitti' : '') },
+        el('input', { type: 'checkbox', checked: !!i.tamam, ariaLabel: `${i.taslak.no}. İş bitti`, onchange: async e => { i.tamam = e.target.checked ? Date.now() : 0; await isYaz(i); ciz(); } }),
+        el('div', { className: 'secMetin' }, isBasligi(i), isOzeti(i), evrakDugmeleri(i),
+          el('label', { className: 'tarih' }, 'Son gün', el('input', { type: 'date', value: i.sonGun, disabled: !!i.tamam, onchange: async e => { i.sonGun = e.target.value; await isYaz(i); ciz(); } }), i.tamam ? null : el('span', {}, gunMetni(i.sonGun)))),
+        el('span', { className: 'rozet' + (!i.tamam && gecikmis(i) ? ' gecti' : '') }, i.tamam ? 'Bitti' : gecikmis(i) ? 'Gecikti' : 'Açık'),
+        i.tamam ? null : el('button', { title: 'İşi 2. ekrana geri alır; yeni maile eklenebilir', onclick: async () => { i.gonderildi = 0; i.taslak = null; await isYaz(i); ciz(); } }, 'Maile geri al')))));
+  }
+}
+function tamamKart(i) {
+  return el('article', { className: 'is' }, el('div', { className: 'isUst' }, el('div', {}, isBasligi(i), isOzeti(i), el('p', { className: 'soluk' }, `${i.taslak ? i.taslak.konu + ' · ' : ''}Kapatıldı: ${tarih(i.tamam / 1000)}`)),
+    el('button', { onclick: async () => { i.tamam = 0; await isYaz(i); ciz(); } }, 'Yeniden aç')), evrakDugmeleri(i));
+}
+// Taslağı hazırlanmış ama gönderildiği henüz işaretlenmemiş mailler; panel kapanıp açılsa da görünür.
+function taslakUyarilari(bek) {
+  return [...new Set(bek.filter(i => i.taslak).map(i => i.taslak.id))].map(id => {
+    const l = bek.filter(i => i.taslak?.id === id);
+    return el('p', { className: 'hatirlat' }, `"${l[0].taslak.konu}" taslağı hazırlandı (${l.length} iş). Maili Outlook'tan gönderdiyseniz işleri takibe alın. `,
+      el('button', { onclick: async () => { for (const i of l) { i.gonderildi = Date.now(); i.gonderilenAdlar = i.taslak.adlar; await isYaz(i); } sekme = 'takip'; uyar(); ciz(); } }, 'Maili gönderdim, takibe al'));
+  });
 }
 function ciz() {
   const bek = bekleyen(), ust = [], kart = [];
-  $('sekmeler').replaceChildren(...Object.entries(SEKME).map(([k, ad]) => el('button', { ariaPressed: String(k === sekme), disabled: mesgul, onclick: () => { sekme = k; ciz(); } }, k === 'isler' ? `${ad} (${bek.length})` : ad)));
+  $('sekmeler').replaceChildren(...Object.entries(SEKME).map(([k, ad]) => el('button', { ariaPressed: String(k === sekme), disabled: mesgul, onclick: () => { sekme = k; ciz(); } }, k === 'isler' ? `${ad} (${bek.length})` : k === 'takip' ? `${ad} (${acikTakip().length}${acikTakip().some(gecikmis) ? `, ${acikTakip().filter(gecikmis).length} gecikti` : ''})` : ad)));
   $('yenile').disabled = mesgul; $('yenile').textContent = mesgul ? 'Çalışıyor…' : 'Listeyi yenile';
   if (sekme === 'gunler') gunlerCiz(ust, kart);
   else if (sekme === 'isler') {
-    let n = 0; kart.push(...bek.map(i => isKart(i, i.secili ? ++n : 0)));
+    let n = 0; kart.push(...taslakUyarilari(bek), ...bek.map(i => isKart(i, i.secili ? ++n : 0)));
     if (!kart.length) kart.push(el('p', { className: 'soluk' }, 'Bekleyen iş yok. "Gün seç" ekranından tebligat getirin.'));
-  } else {
-    kart.push(...isler.filter(i => i.tamam).sort((a, b) => b.tamam - a.tamam).map(i => isKart(i)));
-    ust.push(el('span', { className: 'soluk' }, `Evraklar tamamlandıktan ${SAKLA_GUN} gün sonra bu bilgisayardan silinir; UETS'dekine dokunulmaz.`));
+  } else if (sekme === 'takip') takipCiz(ust, kart);
+  else {
+    kart.push(...isler.filter(i => i.tamam).sort((a, b) => b.tamam - a.tamam).map(tamamKart));
+    ust.push(el('span', { className: 'soluk' }, `Evraklar iş kapatıldıktan ${SAKLA_GUN} gün sonra bu bilgisayardan silinir; UETS'dekine dokunulmaz.`));
   }
   $('ust').replaceChildren(...ust); $('liste').replaceChildren(...kart); mailCiz();
 }
@@ -191,12 +238,12 @@ const konuYap = l => {
   return `${ayarlar.konu} ${!g.length ? tarih(Date.now() / 1000) : ilk === sonu ? ilk : `${ilk} - ${sonu}`}`.trim();
 };
 $('konu').oninput = e => { konuElle = e.target.value.trim() || null; };
-const kisiler = l => [...new Map(l.map(i => avukat(i.avukat)).filter(Boolean).map(a => [a.eposta.toLowerCase(), a])).values()];
+const kisiler = l => [...new Map(l.flatMap(avukatlari).map(a => [a.eposta.toLowerCase(), a])).values()];
 function mailCiz() {
   const l = maildekiler(); $('taslak').disabled = mesgul || !l.length; $('konu').disabled = !l.length;
   if (document.activeElement !== $('konu')) $('konu').value = l.length ? konuYap(l) : '';
   if (!l.length) return $('mail').replaceChildren(el('p', {}, 'Evrakları getirilen işler burada mail olarak görünür.'));
-  const kap = el('div'), g = govde({ ayarlar, isler: l.map(i => ({ ...i, avukat: avukat(i.avukat) || { ad: 'avukat seçilmedi', eposta: '' } })), logoAdresi: ayarlar.logo ? `data:${ayarlar.logo.tur};base64,${ayarlar.logo.veri}` : '' });
+  const kap = el('div'), g = govde({ ayarlar, isler: l.map(i => ({ ...i, avukatlar: avukatlari(i).length ? avukatlari(i) : [{ ad: 'avukat seçilmedi', eposta: '' }] })), logoAdresi: ayarlar.logo ? `data:${ayarlar.logo.tur};base64,${ayarlar.logo.veri}` : '' });
   // govde() bütün kullanıcı ve UETS metnini kaçışlar; betik CSP ile ayrıca kapalıdır.
   kap.innerHTML = g.html;
   $('mail').replaceChildren(el('div', { className: 'bilgi' }, `Kime: ${kisiler(l).map(a => a.ad).join(', ') || '-'}`, el('br'), `Ekler: ${l.map(i => `${i.no}. İş.zip`).join(', ')}`), kap);
@@ -204,17 +251,19 @@ function mailCiz() {
 
 // --- Taslak ---
 $('taslak').onclick = () => calistir(async () => {
-  const l = maildekiler(), avsiz = l.filter(i => !avukat(i.avukat)), evraksiz = l.filter(i => !i.dosyalar.length || i.eksik);
+  const l = maildekiler(), avsiz = l.filter(i => !avukatlari(i).length), evraksiz = l.filter(i => !i.dosyalar.length || i.eksik);
   if (avsiz.length) throw new Error(`Sorumlu avukat seçilmemiş: ${avsiz.map(i => i.no + '. İş').join(', ')}`);
   if (evraksiz.length) throw new Error(`Evrakı eksik: ${evraksiz.map(i => i.no + '. İş').join(', ')}. Yeniden indirin ya da maile ekle işaretini kaldırın.`);
   const ekler = [];
   for (const i of l) ekler.push({ ad: `${i.no}. İş.zip`, veri: zipYap(await Promise.all(i.dosyalar.map(async d => ({ ad: d.ad, veri: await dosyaOku(d.anahtar) })))) });
   const konu = konuYap(l);
-  indir(emlYap({ konu, kime: kisiler(l), bilgi: ayarlar.bilgi.map(eposta => ({ eposta })), isler: l.map(i => ({ ...i, avukat: avukat(i.avukat) })), ayarlar, ekler, logo: ayarlar.logo }), guvenliAd(konu) + '.eml');
+  indir(emlYap({ konu, kime: kisiler(l), bilgi: ayarlar.bilgi.map(eposta => ({ eposta })), isler: l.map(i => ({ ...i, avukatlar: avukatlari(i) })), ayarlar, ekler, logo: ayarlar.logo }), guvenliAd(konu) + '.eml');
   const boy = ekler.reduce((t, e) => t + e.veri.length, 0);
-  $('uyari').hidden = false;
-  $('uyari').replaceChildren(`Taslak indirildi. Dosyayı Outlook'ta açıp kontrol ederek gönderin.${boy > BOYUT_UYARI ? ` Ekler ${Math.round(boy / 1048576)} MB; mail sunucusu reddedebilir.` : ''} `,
-    el('button', { onclick: async () => { for (const i of l) { const k = kayitli(i.id); k.tamam = Date.now(); await isYaz(k); } konuElle = null; uyar(); ciz(); } }, 'Maili gönderdim, işleri tamamla'));
+  // Numara ve kişiler maildeki hâliyle saklanır; listeye sonradan iş eklense de "1. İş" aynı işi gösterir.
+  const id = crypto.randomUUID();
+  for (const i of l) { const k = kayitli(i.id); k.taslak = { id, no: i.no, konu, adlar: avukatlari(i).map(a => a.ad).join(', ') }; await isYaz(k); }
+  konuElle = null;
+  uyar(`Taslak indirildi. Dosyayı Outlook'ta açıp kontrol ederek gönderin.${boy > BOYUT_UYARI ? ` Ekler ${Math.round(boy / 1048576)} MB; mail sunucusu reddedebilir.` : ''}`);
 });
 $('gMail').onclick = () => goster('mail'); $('gEvrak').onclick = () => goster('evrak');
 $('yenile').onclick = () => calistir(listele);
@@ -223,7 +272,7 @@ $('yenile').onclick = () => calistir(listele);
 const avSatir = (a = { id: crypto.randomUUID(), ad: '', eposta: '', aktif: true }) => {
   const s = el('tr', {}, el('td', {}, el('input', { value: a.ad, ariaLabel: 'Ad' })), el('td', {}, el('input', { value: a.eposta, type: 'email', ariaLabel: 'E-posta' })),
     el('td', {}, el('input', { type: 'checkbox', checked: a.aktif, ariaLabel: 'Aktif' })), el('td', {}, el('button', { onclick: () => {
-      if (isler.some(i => !i.tamam && i.avukat === a.id)) { $('avHata').textContent = `${a.ad} bekleyen bir işte seçili. Önce o işi başkasına verin ya da kişiyi pasif yapın.`; return; }
+      if (isler.some(i => !i.tamam && i.avukatlar.includes(a.id))) { $('avHata').textContent = `${a.ad} açık bir işte seçili. Önce o işi kapatın ya da kişiyi pasif yapın.`; return; }
       s.remove(); } }, 'Sil')));
   s.dataset.id = a.id; return s;
 };
@@ -252,7 +301,7 @@ $('avDosya').onchange = async e => {
 // --- Ayarlar ---
 let yeniLogo;
 const logoYaz = () => { $('aLogoDurum').textContent = yeniLogo ? 'Logo ekli.' : 'Logo yok.'; };
-$('ayarlarAc').onclick = () => { $('aOto').checked = ayarlar.otomatikAc; $('aKonu').value = ayarlar.konu; $('aSelam').value = ayarlar.selam; $('aImza').value = ayarlar.imza; $('aBilgi').value = ayarlar.bilgi.join(', '); $('aLogo').value = ''; $('aHata').textContent = ''; yeniLogo = ayarlar.logo; logoYaz(); $('ayarlar').showModal(); };
+$('ayarlarAc').onclick = () => { $('aOto').checked = ayarlar.otomatikAc; $('aKonu').value = ayarlar.konu; $('aSelam').value = ayarlar.selam; $('aImza').value = ayarlar.imza; $('aKapanis').value = ayarlar.kapanis; $('aBilgi').value = ayarlar.bilgi.join(', '); $('aLogo').value = ''; $('aHata').textContent = ''; yeniLogo = ayarlar.logo; logoYaz(); $('ayarlar').showModal(); };
 $('aLogo').onchange = async e => {
   const d = e.target.files[0]; if (!d) return;
   if (!/^image\/(png|jpeg)$/.test(d.type) || d.size > 300000) { $('aHata').textContent = 'Logo PNG veya JPG ve en çok 300 KB olmalı.'; return; }
@@ -263,7 +312,7 @@ $('aVazgec').onclick = () => $('ayarlar').close();
 $('aKaydet').onclick = async () => {
   const bilgi = $('aBilgi').value.split(/[,;\s]+/).filter(Boolean), kotu = bilgi.find(e => !epostaMi(e));
   if (kotu) { $('aHata').textContent = `E-posta geçersiz: ${kotu}`; return; }
-  ayarlar = { otomatikAc: $('aOto').checked, konu: $('aKonu').value.trim(), selam: $('aSelam').value.trim(), imza: $('aImza').value.trim(), bilgi, logo: yeniLogo };
+  ayarlar = { otomatikAc: $('aOto').checked, konu: $('aKonu').value.trim(), selam: $('aSelam').value.trim(), imza: $('aImza').value.trim(), kapanis: $('aKapanis').value.trim(), bilgi, logo: yeniLogo };
   await chrome.storage.local.set({ ayarlar }); $('ayarlar').close(); ciz();
 };
 
@@ -271,6 +320,8 @@ const s = await chrome.storage.local.get(['avukatlar', 'ayarlar']);
 avukatlar = s.avukatlar || []; ayarlar = { ...VARSAYILAN, ...s.ayarlar };
 await calistir(async () => {
   isler = await isleriOku();
+  // 0.2 kayıtları: tek avukat alanı listeye çevrilir, son gün önerisi eklenir.
+  for (const i of isler) if (!i.avukatlar || i.sonGun === undefined) { i.avukatlar ||= i.avukat ? [i.avukat] : []; delete i.avukat; i.sonGun ??= sonGunOner(i.ulasma); i.gonderildi ||= 0; await isYaz(i); }
   for (const i of isler.filter(i => i.tamam && Date.now() - i.tamam > SAKLA_GUN * GUN * 1000)) { await isSil(i); isler.splice(isler.indexOf(i), 1); }
   await listele();
 });
