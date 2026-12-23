@@ -123,6 +123,82 @@
       "sha256": "971eb5dce72a7288f129708a0521dcf91cb60d69e11126a136288c10c00a1797"
     },
     {
+      "path": "uets-is-dagitim/README.md",
+      "sha256": "644e9f6f326a079533f49ff6d829694de3ad89098997d10cffa67a4e373e3124"
+    },
+    {
+      "path": "uets-is-dagitim/manifest.json",
+      "sha256": "c10177df3f187f8ecc11f65bbb9c0a7ba91d2131aaacb44c7283f0f1fcc5021d"
+    },
+    {
+      "path": "uets-is-dagitim/package.json",
+      "sha256": "71487a3e20f25940c04006f8658ea6955cdfa8ea77cdf1d4bd5204692468efa2"
+    },
+    {
+      "path": "uets-is-dagitim/panel.css",
+      "sha256": "cabd0c026df72a8e28553472d3c62aa16afbd3e9a645fd9dcad192107d17cedf"
+    },
+    {
+      "path": "uets-is-dagitim/panel.html",
+      "sha256": "4e82ae609313dad68f672d16f431726a0448545243172af9642c3b9da51f0b82"
+    },
+    {
+      "path": "uets-is-dagitim/panel.js",
+      "sha256": "9199b4fbea01b1bef03911902c3d7af2a03e7f21a529e60fc52e2c9b50fd9baa"
+    },
+    {
+      "path": "uets-is-dagitim/uets-arka-plan.js",
+      "sha256": "fa151013350cdf79c5388476c184d0146603020dddf0d3129e197719c9efe7d6"
+    },
+    {
+      "path": "uets-is-dagitim/uets-sayfa.js",
+      "sha256": "a75b6862c148268c772970c7550026f129f901e1079463eb875033506bde25e2"
+    },
+    {
+      "path": "uets-is-dagitim/vendor/PDFJS.LICENSE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "uets-is-dagitim/vendor/pdf.min.mjs",
+      "sha256": "b0fc97331dc1fc03c4a381ebdd88f751a4d12de4ec97fa1faf18bb37721a4b5b"
+    },
+    {
+      "path": "uets-is-dagitim/vendor/pdf.worker.min.mjs",
+      "sha256": "52fadd5b81b6abd1eb665bab0c3749a8ad6a293fcb6ee9d9e0309f29d4f82619"
+    },
+    {
+      "path": "uets-is-dagitim/tests/birim.test.mjs",
+      "sha256": "68ce7d6ef2371ff8f0ac0c71578d774fc83535ebcb7c03c7c85aea14e167b7a1"
+    },
+    {
+      "path": "uets-is-dagitim/lib/ayikla.js",
+      "sha256": "967f319e3ba5a9802a35f814ba51536552e8295b1d4ef1beded0b77befb14cc9"
+    },
+    {
+      "path": "uets-is-dagitim/lib/depo.js",
+      "sha256": "75da57e308c25890de1b16ea4125e4b2cafd9999322d26d011f2a648e28373bb"
+    },
+    {
+      "path": "uets-is-dagitim/lib/eml.js",
+      "sha256": "b9c608b3a97e81a965db2fab6a167bc77cbc14136456221aa779ff74ef6a4088"
+    },
+    {
+      "path": "uets-is-dagitim/lib/zip.js",
+      "sha256": "303690db89851c3b7ef123494e386a0a3b809aff92356248dc9f34d5f5997580"
+    },
+    {
+      "path": "uets-is-dagitim/icons/128.png",
+      "sha256": "ff7f5312ea20487bdfb4f9990629ac6e3ab70e6e0ae5cec7cd9354e091f39227"
+    },
+    {
+      "path": "uets-is-dagitim/icons/16.png",
+      "sha256": "7e8cac7d8b520ebd302fd6dd5809742b46d88e4a56d01615547e6c405c315c06"
+    },
+    {
+      "path": "uets-is-dagitim/icons/48.png",
+      "sha256": "9af533eda3eeca1c114b9f5bede184d5842a86af2115059390b8bf72c6c81f8d"
+    },
+    {
       "path": "publication/FRAGMENTS.json",
       "sha256": "58d993c4b19d6e9d23e7026e350ce46927b761160420d1334633197d396565c9"
     },

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>UETS İş Dağıtım</title><meta name="viewport" content="width=device-width"><link rel="icon" href="icons/48.png"><link rel="stylesheet" href="panel.css"></head>
+<body>
+<header>
+  <h1>UETS İş Dağıtım</h1>
+  <nav id="sekmeler" aria-label="Listeler"></nav>
+  <span class="bos"></span>
+  <button id="yenile">Listeyi yenile</button>
+  <button id="avukatlarAc">Avukatlar</button>
+  <button id="ayarlarAc">Ayarlar</button>
+</header>
+<div id="uyari" role="status" hidden></div>
+<main>
+  <section id="sol"><div id="ust"></div><div id="liste"></div></section>
+  <aside>
+    <div class="aracubuk"><button id="gMail" aria-pressed="true">Mail önizleme</button><button id="gEvrak" aria-pressed="false" disabled>Evrak</button><span class="bos"></span><button id="taslak" class="ana">Mail taslağı oluştur</button></div>
+    <label id="konuKap">Konu <input id="konu"></label>
+    <div id="mail"></div>
+    <iframe id="evrak" title="Evrak önizleme" hidden></iframe>
+  </aside>
+</main>
+<dialog id="onay"><form method="dialog"><h2>Okunmamış tebligat açılacak</h2><p id="onayMetin"></p>
+  <p>Evrakları alabilmek için tebligatın açılması gerekir. UETS bunu <b>okundu</b> olarak kaydeder ve geri alınamaz.</p>
+  <div class="dugmeler"><button value="">Vazgeç</button><button value="evet" class="ana">Aç ve evrakları getir</button></div></form></dialog>
+<dialog id="avukatlar"><h2>Avukatlar</h2><p class="soluk">Ayrılan kişiyi pasif yapın: eski işlerde adı kalır, yeni işlerde seçilemez.</p>
+  <table><thead><tr><th>Ad (mailde @ile yazılır)</th><th>E-posta</th><th>Aktif</th><th></th></tr></thead><tbody id="avSatir"></tbody></table>
+  <p id="avHata" class="hata"></p>
+  <div class="dugmeler"><button id="avEkle">Avukat ekle</button><button id="avIce">Dosyadan yükle</button><button id="avDisa">Dosyaya kaydet</button><input id="avDosya" type="file" accept=".json" hidden><span class="bos"></span><button id="avVazgec">Vazgeç</button><button id="avKaydet" class="ana">Kaydet</button></div></dialog>
+<dialog id="ayarlar"><h2>Ayarlar</h2>
+  <label class="satir"><input type="checkbox" id="aOto"> UETS'ye girince okunmamış tebligat varsa bu sekmeyi aç</label>
+  <label>Mail konusu (tebligat günü sona eklenir)<input id="aKonu"></label>
+  <label>Selamlama<textarea id="aSelam" rows="2"></textarea></label>
+  <label>İmza<textarea id="aImza" rows="6"></textarea></label>
+  <label>İmza logosu (isteğe bağlı)<input type="file" id="aLogo" accept="image/png,image/jpeg"></label>
+  <p id="aLogoDurum" class="soluk"></p>
+  <label>Her maile bilgi (CC) olarak eklenecek adresler<input id="aBilgi" placeholder="virgülle ayırın"></label>
+  <p id="aHata" class="hata"></p>
+  <div class="dugmeler"><button id="aLogoSil">Logoyu kaldır</button><span class="bos"></span><button id="aVazgec">Vazgeç</button><button id="aKaydet" class="ana">Kaydet</button></div></dialog>
+<script type="module" src="panel.js"></script>
+</body></html>

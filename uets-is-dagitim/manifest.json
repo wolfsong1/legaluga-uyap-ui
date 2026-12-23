@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "UETS İş Dağıtım",
+  "version": "0.2.1",
+  "description": "Okunmamış UETS tebligatlarını ekleriyle listeler; not ve sorumlu avukat ekleyip mail taslağı hazırlar.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["https://ptt.etebligat.gov.tr/*"],
+  "background": { "service_worker": "uets-arka-plan.js" },
+  "action": { "default_title": "UETS İş Dağıtım" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "content_scripts": [
+    { "matches": ["https://ptt.etebligat.gov.tr/*"], "js": ["uets-sayfa.js"], "run_at": "document_idle" }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src blob:; object-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+  }
+}
